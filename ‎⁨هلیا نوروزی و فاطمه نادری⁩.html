@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>سیستم پرسش از هوش مصنوعی - پروژه LSTM | هنرستان آسیه</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Font: Vazir (مناسب فارسی) -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0f5 0%, #d9e2ec 100%);
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px 20px;
+            color: #1e2f3e;
+        }
+
+        /* کانتینر اصلی با حس کاغذ پژوهش */
+        .research-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 42px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* سربرگ مدرسه و پروژه */
+        .header-persian {
+            background: #0b2b3b;
+            padding: 1.5rem 2rem;
+            color: white;
+            border-bottom: 5px solid #ffb74d;
+        }
+
+        .school-title {
+            font-size: 1.4rem;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .school-title h3 {
+            font-weight: 600;
+            font-size: 1.3rem;
+        }
+
+        .badge-lstm {
+            background: #ffb74d;
+            color: #0b2b3b;
+            padding: 6px 15px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .student-info {
+            margin-top: 12px;
+            background: #154556;
+            padding: 12px 20px;
+            border-radius: 32px;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* فرم انتخاب مدل و چت */
+        .ai-chat-section {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 28px;
+            padding: 2rem 2rem 1.5rem 2rem;
+            background: #fefcf5;
+        }
+
+        .chat-panel {
+            flex: 2;
+            min-width: 280px;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+        }
+
+        .model-selector {
+            background: #f1f5f9;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .model-selector label {
+            font-weight: 700;
+            color: #0f3b4c;
+        }
+
+        .ai-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .ai-btn {
+            background: #eef2ff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .ai-btn.active {
+            background: #0b2b3b;
+            color: white;
+            box-shadow: 0 5px 12px rgba(11,43,59,0.3);
+        }
+
+        .ai-btn:hover:not(.active) {
+            background: #cbdff2;
+            transform: translateY(-2px);
+        }
+
+        .chat-messages {
+            height: 380px;
+            overflow-y: auto;
+            padding: 1.2rem;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .msg-bubble {
+            padding: 12px 18px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .user .msg-bubble {
+            background: #0b2b3b;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai .msg-bubble {
+            background: #eef2ff;
+            color: #1a2c3c;
+            border-bottom-left-radius: 6px;
+            border: 1px solid #dce3ec;
+        }
+
+        .msg-meta {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            margin-right: 10px;
+            margin-left: 10px;
+            color: #5b6e8c;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #e2e8f0;
+            background: #fafcff;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid #cbd5e6;
+            border-radius: 44px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-area input:focus {
+            border-color: #ffb74d;
+            box-shadow: 0 0 0 3px rgba(255,183,77,0.2);
+        }
+
+        .input-area button {
+            background: #ffb74d;
+            border: none;
+            width: 50px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #2c3e2f;
+            transition: 0.2s;
+        }
+
+        .input-area button:hover {
+            background: #ffa01e;
+            transform: scale(0.96);
+        }
+
+        .info-card {
+            flex: 1;
+            min-width: 260px;
+            background: #ffffffec;
+            border-radius: 32px;
+            padding: 1.4rem;
+            border: 1px solid #e9edf2;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+        }
+
+        .info-card h4 {
+            font-size: 1.2rem;
+            border-right: 5px solid #ffb74d;
+            padding-right: 12px;
+            margin-bottom: 1rem;
+            color: #0b2b3b;
+        }
+
+        .research-meta {
+            background: #f8fafd;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .badge-method {
+            background: #e9ecef;
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .lstm-feature {
+            margin-top: 18px;
+        }
+
+        hr {
+            margin: 15px 0;
+        }
+
+        .footer-school {
+            background: #f1f5f9;
+            padding: 1.2rem 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            border-top: 1px solid #dce3ec;
+            color: #2c4b5e;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* استایل اسکرول */
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #eef2ff;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #b9c3d4;
+            border-radius: 10px;
+        }
+        @media (max-width: 760px) {
+            .ai-chat-section { flex-direction: column; }
+            .message { max-width: 95%; }
+        }
+    </style>
+</head>
+<body>
+<div class="research-container">
+    <div class="header-persian">
+        <div class="school-title">
+            <h3><i class="fas fa-microchip"></i> هنرستان نمونه دولتی آسیه | Asiyeh Technical High School</h3>
+            <span class="badge-lstm"><i class="fas fa-brain"></i> پیش‌بینی سری زمانی با LSTM</span>
+        </div>
+        <div class="student-info">
+            <span><i class="fas fa-user-graduate"></i> دانش‌آموز: هلیا نوروزی | رشته حسابداری</span>
+            <span><i class="fas fa-chalkboard-user"></i> استاد راهنما & مشاور: فاطمه سالمی</span>
+            <span><i class="fas fa-calendar-alt"></i> نیمسال تحصیلی: 1404-1405</span>
+        </div>
+    </div>
+
+    <div class="ai-chat-section">
+        <!-- پنل چت با مدل‌های هوش مصنوعی -->
+        <div class="chat-panel">
+            <div class="model-selector">
+                <label><i class="fas fa-robot"></i> انتخاب هوش مصنوعی:</label>
+                <div class="ai-buttons" id="aiModelButtons">
+                    <button data-model="LSTM-expert" class="ai-btn active">🧠 LSTM تخصصی (سری زمانی)</button>
+                    <button data-model="GPT-Sim" class="ai-btn">🤖 GPT simile (تحلیل داده)</button>
+                    <button data-model="DeepSeek-R1" class="ai-btn">⚡ DeepSeek-R1 (پژوهش محور)</button>
+                    <button data-model="Gemini-Analyst" class="ai-btn">📊 Gemini فایننس</button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="msg-bubble">
+                        🌟 به سامانه پرسش از مدل‌های هوش مصنوعی خوش آمدید. <br>
+                        من <strong>متخصص LSTM (حافظه کوتاه‌مدت بلندمدت)</strong> هستم. می‌توانید درباره پیش‌بینی سری‌های زمانی، بازار مالی، داده‌های اقتصادی و معماری شبکه‌های عصبی سوال بپرسید.<br>
+                        📈 مثلاً: "نقش LSTM در پیش‌بینی نوسانات بورس چیست؟" یا "چگونه داده‌های سری زمانی را نرمال‌سازی کنیم؟"
+                    </div>
+                    <div class="msg-meta">LSTM-expert • هم اکنون</div>
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="questionInput" placeholder="سوال خود را از هوش مصنوعی منتخب بپرسید... (مربوط به داده‌های سری زمانی، LSTM، تحلیل پیش‌بینی)">
+                <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- کارت اطلاعات پروژه و روش تحقیق LSTM  بر اساس فایل PDF -->
+        <div class="info-card">
+            <h4><i class="fas fa-flask"></i> خلاصه طرح پژوهش</h4>
+            <div class="research-meta">
+                <p><strong>عنوان پروژه:</strong> پیش‌بینی داده‌های سری زمانی با استفاده از شبکه‌های LSTM (رویکرد یادگیری عمیق)</p>
+                <p><strong>بیان مسأله:</strong> رشد انفجاری داده‌های سری زمانی در اقتصاد، مالی و فناوری نیازمند روش‌های دقیق‌تر پیش‌بینی است. مدل‌های کلاسیک (مانند ARIMA) در تشخیص الگوهای غیرخطی و وابستگی‌های بلندمدت ناکارآمدند. شبکه LSTM با قابلیت یادگیری وابستگی‌های طولانی‌مدت، دقت پیش‌بینی را بهبود می‌بخشد.</p>
+                <span class="badge-method"><i class="fas fa-code"></i> روش: کاربردی-تحلیلی</span>
+                <span class="badge-method"><i class="fab fa-python"></i> ابزار: Python, Keras, LSTM, RMSE</span>
+                <div class="lstm-feature">
+                    <i class="fas fa-chart-line" style="color:#ffb74d"></i> <strong>ضرورت:</strong> افزایش دقت پیش‌بینی و پشتیبانی از تصمیم‌گیری هوشمندانه در بازارهای مالی، زنجیره تامین و سلامت.
+                </div>
+                <hr>
+                <div style="font-size:0.8rem; background:#eef2ff; padding:8px 12px; border-radius:18px;">
+                    📚 ارجاع: مقاله Hochreiter & Schmidhuber (1997) + Brownlee (2018) | پشتیبانی از مدل LSTM در تشخیص الگوهای پیچیده.
+                </div>
+            </div>
+            <h4><i class="fas fa-microphone-alt"></i> راهنمای تعامل با هوش مصنوعی</h4>
+            <ul style="padding-right: 1.2rem; font-size:0.8rem; color:#2d4a62;">
+                <li>✅ هر مدل هوش مصنوعی با تخصص متفاوت پاسخ می‌دهد (سری زمانی، اقتصاد، برنامه‌نویسی LSTM).</li>
+                <li>✅ می‌توانید درباره مراحل پیاده‌سازی، مزیت LSTM نسبت به ARIMA، نرمال‌سازی داده و ارزیابی مدل سوال کنید.</li>
+                <li>✅ پاسخ‌ها بر اساس دانش پروژه «هلیا نوروزی - هنرستان آسیه» و منابع معتبر شبیه‌سازی می‌شوند.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-school">
+        <i class="fas fa-school"></i> هنرستان نمونه دولتی آسیه، تهران، ایران | گروه تخصصی: هوش مصنوعی | استاد راهنما: فاطمه سالمی | پروژه کارشناسی: پیش‌بینی سری زمانی با LSTM
+    </div>
+</div>
+
+<script>
+    // --- مدل‌های هوش مصنوعی شبیه‌سازی شده با تمرکز بر LSTM و داده‌های سری زمانی ---
+    // هر مدل شخصیت دانشی خاص دارد اما همه مبتنی بر محتوای فایل PDF و موضوع پروژه هستند.
+
+    const modelsKnowledge = {
+        "LSTM-expert": {
+            name: "LSTM تخصصی سری زمانی",
+            systemPrompt: "شما یک محقق حرفه‌ای در حوزه یادگیری عمیق و سری‌های زمانی هستید، با تسلط بر شبکه‌های LSTM، GRU، و مقایسه با ARIMA. همیشه پاسخ‌های دقیق، فنی و متناسب با پروژه هنرستانی هلیا نوروزی ارائه دهید. بر مزیت LSTM در تشخیص الگوهای بلندمدت و غیرخطی تأکید کن.",
+            generate: (question) => {
+                let q = question.toLowerCase();
+                if (q.includes("lstm") || q.includes("شبکه") || q.includes("حافظه")) {
+                    if (q.includes("مزیت") || q.includes("برتری") || q.includes("چرا")) {
+                        return "✅ مزیت اصلی LSTM نسبت به روش‌های کلاسیک مانند ARIMA، توانایی یادگیری وابستگی‌های طولانی‌مدت و رفتارهای غیرخطی است. در داده‌های مالی مانند نوسانات سهام، الگوهای فصلی پیچیده و نویز بالا، LSTM با ساختار دروازه‌ها (Forget, Input, Output) اطلاعات قدیمی را حذف و اطلاعات مرتبط را حفظ می‌کند، درحالی که ARIMA به ایستایی و روابط خطی محدود است. نتیجه: دقت پیش‌بینی بالاتر و خطای RMSE کمتر.";
+                } else if (q.includes("پیاده سازی") || q.includes("کد") || q.includes("پایتون")) {
+                    return "🐍 برای پیاده‌سازی LSTM در پایتون از کتابخانه Keras/TensorFlow استفاده می‌شود. مراحل: 1) پیش‌پردازش داده (نرمال‌سازی MinMaxScaler)، 2) تبدیل به توالی (look_back)، 3) ساخت مدل شامل لایه LSTM با 50-128 نرون و لایه Dense، 4) کامپایل با optimizer='adam' و loss='mse'، 5) آموزش و پیش‌بینی. مثال: `model.add(LSTM(units=50, return_sequences=True, input_shape=(n_steps, n_features)))`";
+                } else {
+                    return "📈 در پروژه شما (پیش‌بینی سری زمانی اقتصادی و مالی)، LSTM قادر است روندها، نوسانات و نقاط تغییر را با دقت بالا شناسایی کند. بر اساس مقاله Hochreiter, 1997 تاکنون پیشرفت‌های زیادی حاصل شده. توصیه می‌شود برای ارزیابی از معیارهای RMSE، MAE و نمودار واقعی-پیش‌بینی شده استفاده کنید. سوال تخصصی‌تری دارید؟";
+                }
+            }
+        },
+        "GPT-Sim": {
+            name: "GPT simile تحلیل داده",
+            systemPrompt: "شبیه GPT با تمرکز بر داده‌کاوی و علم داده، پاسخ‌های روان و کاربردی ارائه دهید.",
+            generate: (question) => {
+                let q = question.toLowerCase();
+                if (q.includes("پیش بینی") || q.includes("بازار") || q.includes("سهام")) {
+                    return "📊 در تحلیل سری‌های زمانی بازار سرمایه، LSTM به دلیل ساختار حافظه می‌تواند روندهای غیرخطی را پیش‌بینی کند. همچنین می‌توان از ویژگی‌های اضافی مانند شاخص‌های تکنیکال (RSI, MACD) به عنوان ورودی استفاده کرد. دقت مدل با grid search روی ابرپارامترها افزایش می‌یابد. در پروژه حسابداری شما، پیش‌بینی جریان نقدی یا فروش آتی کمک شایانی به تصمیم‌گیری مدیریت می‌کند.";
+                } else {
+                    return "💡 سری‌های زمانی نیازمند ایستایی نسبی نیستند اما نرمال‌سازی مهم است. یکی از چالش‌های رایج overfitting است که با dropout و early stopping حل می‌شود. آیا در مورد ارزیابی مدل سوالی دارید؟";
+                }
+            }
+        },
+        "DeepSeek-R1": {
+            name: "DeepSeek-R1 پژوهش محور",
+            systemPrompt: "شما یک دستیار پژوهشی عمیق هستید، با تمرکز بر استناد به مقالات معتبر و تکنیک‌های نوین.",
+            generate: (question) => {
+                let q = question.toLowerCase();
+                if (q.includes("مقاله") || q.includes("مرور پیشینه") || q.includes("پژوهش")) {
+                    return "📚 بر اساس مرور پیشینه: مطالعات نشان داده‌اند که LSTM در مقایسه با روش‌های ساده‌تر، خطای پیش‌بینی را تا ۳۰-۴۰ درصد کاهش می‌دهد. مقاله Brownlee (2018) بر استفاده از یادگیری عمیق برای سری‌های زمانی تأکید دارد و مقاله‌ی اخیر 'Time Series Forecasting with LSTM: A Review' حاکی از کاربرد موفق در حوزه‌های انرژی، هواشناسی و مالی است. در پروژه می‌توانید داده‌های واقعی شاخص بورس تهران را پیاده‌سازی کنید.";
+                } else {
+                    return "🔍 از منظر علمی، گام بعدی می‌تواند ترکیب LSTM با Attention Mechanism یا استفاده از مدل‌های هیبریدی مانند CNN-LSTM باشد. برای شروع، تهیه دیتاست معتبر از قیمت دلار یا طلا و تقسیم به train/test (80-20) پیشنهاد می‌شود. سوال دقیق‌تری بفرمایید.";
+                }
+            }
+        },
+        "Gemini-Analyst": {
+            name: "Gemini فایننس و اقتصاد",
+            systemPrompt: "متخصص بازارهای مالی و پیش‌بینی سری زمانی اقتصادی با تمرکز بر کاربردهای LSTM در ریسک و بازده.",
+            generate: (question) => {
+                let q = question.toLowerCase();
+                if (q.includes("مالی") || q.includes("بورس") || q.includes("سرمایه") || q.includes("ریسک")) {
+                    return "💹 در حوزه مالی، دقت پیش‌بینی نوسانات بازده دارایی‌ها اهمیت کلیدی دارد. LSTM قادر به مدلسازی واریانس‌های زمانی و خوشه‌بندی نوسانات است. برای پروژه هنرستان آسیه می‌توان از داده‌های سری زمانی سودآوری شرکت‌ها استفاده کرد و با اعتبارسنجی متقاطع، عملکرد مدل را تایید نمود. همچنین می‌توان از معیار Sharpe ratio غیرمستقیم بهره برد.";
+                } else {
+                    return "📉 تحلیل فاندامنتال و تکنیکال در کنار LSTM نتایج قدرتمندی می‌دهد. نرمال‌سازی سری زمانی با روش Min-Max یا Z-Score بسیار مهم است. آیا توضیح بیشتری در مورد preprocessing می‌خواهید؟";
+                }
+            }
+        }
+    };
+
+    // current model
+    let currentModel = "LSTM-expert";
+
+    // DOM elements
+    const chatContainer = document.getElementById("chatMessages");
+    const questionInput = document.getElementById("questionInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const modelBtns = document.querySelectorAll(".ai-btn");
+
+    // Helper: add message to chat (type: 'user' or 'ai')
+    function addMessage(text, type, modelId = null) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${type}`;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.innerHTML = text.replace(/\n/g, '<br>');
+        messageDiv.appendChild(bubble);
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        if (type === 'ai') {
+            let modelName = modelsKnowledge[currentModel]?.name || "هوش مصنوعی";
+            if (modelId) {
+                const found = Object.values(modelsKnowledge).find(m => m.name === modelId);
+                if(found) modelName = found.name;
+                else modelName = modelId;
+            }
+            meta.innerText = `${modelName} • پاسخ سامانه`;
+        } else {
+            meta.innerText = "هلیا نوروزی • شما";
+        }
+        messageDiv.appendChild(meta);
+        chatContainer.appendChild(messageDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // simulate AI response based on current model and question
+    async function getAIResponse(question, modelKey) {
+        if (!question.trim()) return "لطفاً سوال خود را مطرح کنید.";
+        const model = modelsKnowledge[modelKey];
+        if (!model) return "مدل مورد نظر در دسترس نیست. لطفاً مدل دیگری انتخاب کنید.";
+        // پاسخ شبیه‌سازی شده هوشمند با تاپیک پروژه
+        let answer = model.generate(question);
+        // اضافه کردن ارجاع به LSTM و داده‌های سری‌زمانی برای تکمیل محتوا
+        if (!answer.toLowerCase().includes("lstm") && modelKey !== "LSTM-expert") {
+            answer += "\n\n✨ (توجه: بر اساس پروژه پیش‌بینی سری زمانی با LSTM، شبکه‌های عصبی عمیق دقت بالایی در تشخیص الگوهای بلندمدت دارند.)";
+        }
+        // شبیه‌سازی تاخیر طبیعی
+        await new Promise(resolve => setTimeout(resolve, 600));
+        return answer;
+    }
+
+    // Send user message and handle reply
+    async function sendMessage() {
+        let userText = questionInput.value.trim();
+        if (userText === "") return;
+        // نمایش پیام کاربر
+        addMessage(userText, "user");
+        questionInput.value = "";
+        // ایندیکتور typing (اختیاری)
+        const typingMsg = document.createElement("div");
+        typingMsg.className = "message ai";
+        typingMsg.innerHTML = `<div class="msg-bubble" style="background:#e9ecef;"><i class="fas fa-spinner fa-pulse"></i> در حال پردازش با ${modelsKnowledge[currentModel]?.name}...</div>`;
+        chatContainer.appendChild(typingMsg);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        try {
+            const responseText = await getAIResponse(userText, currentModel);
+            // حذف پیام تایپینگ
+            chatContainer.removeChild(typingMsg);
+            addMessage(responseText, "ai", modelsKnowledge[currentModel]?.name);
+        } catch (err) {
+            chatContainer.removeChild(typingMsg);
+            addMessage("خطا در ارتباط با مدل هوش مصنوعی. لطفاً دوباره تلاش کنید.", "ai", "سیستم");
+        }
+    }
+
+    // switch AI model
+    function setActiveModel(modelKey) {
+        currentModel = modelKey;
+        // به‌روز رسانی دکمه‌ها
+        modelBtns.forEach(btn => {
+            const btnModel = btn.getAttribute("data-model");
+            if (btnModel === modelKey) {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        });
+        // ارسال پیام سیستمی برای اطلاع از تغییر مدل (اختیاری)
+        const notification = `🔄 مدل هوش مصنوعی به «${modelsKnowledge[currentModel]?.name}» تغییر کرد. اکنون می‌توانید سوالات تخصصی خود را بپرسید.`;
+        addMessage(notification, "ai", modelsKnowledge[currentModel]?.name);
+    }
+
+    // Event listeners
+    sendBtn.addEventListener("click", sendMessage);
+    questionInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+
+    modelBtns.forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            const modelVal = btn.getAttribute("data-model");
+            if (modelVal && modelsKnowledge[modelVal]) {
+                setActiveModel(modelVal);
+            }
+        });
+    });
+
+    // initial greeting
+    setTimeout(() => {
+        // ensure first message stays
+        if(chatContainer.children.length === 0) {
+            addMessage("🌟 به سامانه پرسش از مدل‌های هوش مصنوعی خوش آمدید.\nمن متخصص LSTM (حافظه کوتاه‌مدت بلندمدت) هستم. می‌توانید درباره پیش‌بینی سری‌های زمانی، بازار مالی، داده‌های اقتصادی و معماری شبکه‌های عصبی سوال بپرسید.\n📈 مثلاً: 'نقش LSTM در پیش‌بینی نوسانات بورس چیست؟' یا 'چگونه داده‌های سری زمانی را نرمال‌سازی کنیم؟'", "ai", "LSTM-expert");
+        }
+    }, 100);
+</script>
+</body>
+</html>
