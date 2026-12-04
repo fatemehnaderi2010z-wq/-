@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#20291f">
+<title>رَصَد | پایش و تحلیل بازارهای مالی</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#home"><span class="brand-mark">ر</span><span><b>رَصَد</b><small>پایش هوشمند بازار</small></span></a>
+ <div class="side-label">فضای تحلیلی</div>
+ <nav>
+  <button class="nav active" data-page="home"><i>◫</i> نمای کلی بازار</button>
+  <button class="nav" data-page="assets"><i>▤</i> دارایی‌ها</button>
+  <button class="nav" data-page="compare"><i>⇄</i> مقایسه دارایی‌ها</button>
+  <button class="nav" data-page="watch"><i>☆</i> فهرست پیگیری</button>
+  <button class="nav" data-page="news"><i>▧</i> اخبار و تقویم</button>
+  <button class="nav" data-page="learn"><i>◉</i> دانشنامه مالی</button>
+  <button class="nav" data-page="reports"><i>▥</i> گزارش‌ها و خروجی</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="status-dot"></div><span>نسخه نمایشی رصد</span><button id="langBtn" class="lang">EN</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="menu-btn" id="menuBtn">☰</button><div><div class="eyebrow" id="dateLabel">داشبورد تحلیلی</div><h1 id="pageTitle">نمای کلی بازار</h1></div><div class="top-actions"><span class="demo-pill">● داده‌های نمونه</span><button class="icon-btn" id="refreshBtn" title="به‌روزرسانی">↻</button><button class="profile" id="profileBtn">ف</button></div></header>
+<div class="notice"><span>ⓘ</span><span>این نسخه برای نمایش و ارزیابی رابط کاربری است؛ قیمت‌ها و پیش‌بینی‌ها داده‌های نمونه‌اند و به بازار زنده متصل نیستند.</span></div>
+<section id="page-home" class="page show">
+ <div class="welcome"><div><span class="eyebrow light">MONITOR • ANALYZE • DISCOVER</span><h2>بازار را دقیق‌تر <em>رصد کن.</em></h2><p>اطلاعات، روندها و ریسک دارایی‌ها؛ بدون توصیه خرید یا فروش.</p></div><div class="welcome-orbit"><span>R</span><i></i><b></b></div></div>
+ <div class="section-head"><div><h2>نبض بازار</h2><p>نمایی از وضعیت دارایی‌های منتخب</p></div><span class="updated" id="updatedAt">آخرین بروزرسانی: همین حالا</span></div>
+ <div class="stat-grid" id="marketStats"></div>
+ <div class="content-grid"><div class="panel chart-panel"><div class="panel-head"><div><h3>روند شاخص بازار</h3><p>تغییرات نمایشی در بازه انتخابی</p></div><select id="marketRange"><option value="1D">روزانه</option><option value="1W">هفتگی</option><option value="1M" selected>ماهانه</option><option value="1Y">سالانه</option></select></div><canvas id="marketChart" height="245"></canvas><div class="chart-legend"><span><i></i> شاخص ترکیبی نمونه</span><small>مقیاس نسبی</small></div></div>
+ <div class="panel risk-panel"><div class="panel-head"><div><h3>نمای ریسک بازار</h3><p>برآورد نمایشی نوسان</p></div><span class="tag gold">تحلیل</span></div><div class="risk-meter"><div class="meter-ring"><strong>۵۸٪</strong><small>ریسک کل</small></div></div><div class="risk-scale"><span>کم</span><span>متوسط</span><span>زیاد</span></div><p class="muted small">این شاخص صرفاً نمونه‌ای برای نمایش نحوه ارائه داده است.</p></div></div>
+ <div class="section-head"><div><h2>دارایی‌های منتخب</h2><p>قیمت، تغییرات و سطح ریسک</p></div><button class="text-btn" data-goto="assets">مشاهده همه ←</button></div>
+ <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>دارایی</th><th>قیمت فعلی</th><th>تغییر ۲۴ ساعت</th><th>ریسک</th><th>روند نمونه</th><th></th></tr></thead><tbody id="homeAssets"></tbody></table></div></div>
+</section>
+<section id="page-assets" class="page"><div class="section-head"><div><h2>فهرست دارایی‌ها</h2><p>جست‌وجو، فیلتر و مرتب‌سازی داده‌های نمونه</p></div><button class="outline-btn" id="exportAssets">خروجی CSV</button></div><div class="filters"><input id="searchInput" placeholder="جست‌وجوی نام دارایی…"><select id="categoryFilter"><option value="all">همه دسته‌ها</option><option value="crypto">ارز دیجیتال</option><option value="gold">طلا و سکه</option><option value="currency">ارز</option><option value="stock">سهام</option></select><select id="riskFilter"><option value="all">همه ریسک‌ها</option><option value="کم">ریسک کم</option><option value="متوسط">ریسک متوسط</option><option value="زیاد">ریسک زیاد</option></select><select id="sortFilter"><option value="default">مرتب‌سازی پیش‌فرض</option><option value="price">قیمت: زیاد به کم</option><option value="change">تغییرات: زیاد به کم</option></select></div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>دارایی</th><th>قیمت فعلی</th><th>تغییر ۲۴ ساعت</th><th>بیشترین / کمترین</th><th>ریسک</th><th>پیگیری</th></tr></thead><tbody id="assetsRows"></tbody></table></div></div></section>
+<section id="page-compare" class="page"><div class="section-head"><div><h2>مقایسه دارایی‌ها</h2><p>حداکثر سه دارایی را برای مقایسه انتخاب کنید.</p></div></div><div class="panel compare-panel"><div class="filters"><select id="compareA"></select><select id="compareB"></select><select id="compareC"></select><select id="compareRange"><option>روزانه</option><option selected>ماهانه</option><option>سالانه</option></select></div><div id="compareResult" class="compare-cards"></div><canvas id="compareChart" height="220"></canvas></div></section>
+<section id="page-watch" class="page"><div class="section-head"><div><h2>فهرست پیگیری من</h2><p>دارایی‌هایی که برای بررسی بیشتر نشان کرده‌اید.</p></div></div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>دارایی</th><th>قیمت</th><th>تغییرات</th><th>ریسک</th><th>حذف</th></tr></thead><tbody id="watchRows"></tbody></table></div></div></section>
+<section id="page-news" class="page"><div class="section-head"><div><h2>اخبار و تقویم اقتصادی</h2><p>نمونه ساختار نمایش رویدادها؛ محتوای زنده فعال نیست.</p></div></div><div class="news-grid" id="newsGrid"></div><div class="panel calendar"><h3>رویدادهای اقتصادی نمونه</h3><div class="event"><b>۱۰:۰۰</b><span>انتشار شاخص قیمت مصرف‌کننده</span><small>اهمیت: متوسط</small></div><div class="event"><b>۱۴:۳۰</b><span>گزارش وضعیت بازارهای جهانی</span><small>اهمیت: بالا</small></div><div class="event"><b>۱۷:۰۰</b><span>بررسی نرخ بهره</span><small>اهمیت: بالا</small></div></div></section>
+<section id="page-learn" class="page"><div class="section-head"><div><h2>دانشنامه مالی</h2><p>آشنایی با اصطلاحات و شاخص‌های پرکاربرد</p></div></div><div class="learn-grid"><article class="learn-card"><span>۰۱</span><h3>نوسان‌پذیری</h3><p>میزان تغییرات قیمت یک دارایی در طول زمان؛ نوسان بیشتر معمولاً به معنای عدم‌قطعیت بیشتر است.</p></article><article class="learn-card"><span>۰۲</span><h3>نقدشوندگی</h3><p>سهولت تبدیل یک دارایی به وجه نقد، بدون اثرگذاری قابل‌توجه بر قیمت آن.</p></article><article class="learn-card"><span>۰۳</span><h3>دامنه روزانه</h3><p>فاصله میان بالاترین و پایین‌ترین قیمت ثبت‌شده در یک بازه معاملاتی.</p></article><article class="learn-card"><span>۰۴</span><h3>تنوع‌بخشی</h3><p>پخش‌کردن سرمایه میان دارایی‌های مختلف برای مدیریت تمرکز ریسک.</p></article><article class="learn-card"><span>۰۵</span><h3>روند بازار</h3><p>جهت کلی حرکت قیمت در یک بازه زمانی؛ روند گذشته، آینده را تضمین نمی‌کند.</p></article><article class="learn-card"><span>۰۶</span><h3>شاخص ریسک</h3><p>معیاری خلاصه برای نمایش سطح نوسان و عوامل اثرگذار بر عدم‌قطعیت یک دارایی.</p></article></div></section>
+<section id="page-reports" class="page"><div class="section-head"><div><h2>گزارش‌ها و خروجی</h2><p>داده‌ها و نمای تحلیلی را برای بررسی ذخیره کنید.</p></div></div><div class="report-grid"><button class="report-card" id="pdfBtn"><b>PDF</b><h3>گزارش قابل چاپ</h3><p>چاپ یا ذخیره داشبورد به صورت PDF از مرورگر.</p><span>تهیه گزارش ←</span></button><button class="report-card" id="csvBtn"><b>CSV</b><h3>خروجی اطلاعات</h3><p>دریافت فهرست دارایی‌ها و داده‌های نمونه در فایل CSV.</p><span>دریافت فایل ←</span></button><button class="report-card" id="historyBtn"><b>LOG</b><h3>سوابق تحلیل</h3><p>ذخیره محلی رویدادهای نمایشی و مشاهده آخرین فعالیت‌ها.</p><span>مشاهده سوابق ←</span></button></div><div class="panel history" id="historyBox"><h3>سوابق اخیر</h3><p class="muted">هنوز فعالیتی ثبت نشده است.</p></div></section>
+<footer>رَصَد <span>•</span> پیش از تصمیم، بازار را دقیق‌تر بشناس <small>نسخه نمایشی آموزشی | بدون توصیه سرمایه‌گذاری</small></footer>
+</main></div>
+<div class="modal-backdrop" id="modal"><div class="modal"><button class="close" id="closeModal">×</button><div id="modalContent"></div></div></div>
+<script src="app.js"></script>
+</body></html>
